@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pivot animation converter</title>
+<meta name="claude:search" content="A drag-and-drop converter for Fallout: New Vegas KF animations. Drop forward walk, run or sneak files or whole folders and get forward, backward, left and right copies prepared for 360-degree directional movement, as a zip or saved to a folder. Survey-map styling with a compass rose over the drop area. Made by i3ncore.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#123341);--land:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6efe9);--brown:light-dark(#a8551b,#e0a06a);--mag:light-dark(#d6127e,#ff5fb0);--soft:light-dark(#5b6b73,#9fb3bb);--line:light-dark(#d8d6c4,#24414f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--land);color:var(--ink);font:16px/1.55 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+button,label.btn{font:600 16px/1 Overpass,"Segoe UI",sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--ink);background:var(--land);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.go{background:var(--mag);border-color:var(--mag);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,label.btn:focus-within,input:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sea)}
+header h1{font-size:clamp(32px,5vw,52px)}
+header p{margin:10px 0 0;max-width:64ch;font-size:17px}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+#drop{position:relative;border:3px dashed var(--brown);border-radius:14px;background:var(--land);min-height:min(56vh,460px);display:grid;place-items:center;text-align:center;padding:24px;transition:background .15s,border-color .15s}
+#drop.over{background:var(--sea);border-color:var(--mag)}
+#drop svg{width:min(100%,300px);height:auto;display:block;margin:0 auto 8px}
+#drop strong{display:block;font-size:22px;font-weight:800}
+#drop .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+#drop input{position:absolute;width:1px;height:1px;opacity:0}
+.side h2{font-size:24px;margin-bottom:12px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.opt input{width:22px;height:22px;margin-top:2px;accent-color:var(--mag);flex:none}
+.opt b{display:block}.opt span{color:var(--soft);font-size:15px}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.steps i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--brown);color:var(--land);display:grid;place-items:center;font-weight:800}
+</style>
+<header class="band"><div class="wrap">
+<h1>Pivot animation converter</h1>
+<p>By <a href="https://www.nexusmods.com/profile/i3ncore/" target="_blank" rel="noopener" style="color:inherit;font-weight:800">i3ncore</a>. Drop forward walk, run, sneak or hurt KFs, or whole folders. Each forward file comes back as forward, backward, left and right copies, prepared for Pivot's 360 movement. Your originals are never changed.</p>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<section>
+<div id="drop" tabindex="0" aria-label="Drop KF files or folders here">
+<div>
+<svg viewBox="0 0 300 220" aria-hidden="true">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mag)"/></marker></defs>
+<circle cx="150" cy="110" r="92" fill="var(--sea)" opacity=".55"/>
+<circle cx="150" cy="110" r="70" fill="none" stroke="var(--brown)" stroke-width="1.5" stroke-dasharray="3 5"/>
+<circle cx="150" cy="110" r="46" fill="none" stroke="var(--brown)" stroke-width="1.5"/>
+<g stroke="var(--mag)" stroke-width="4" fill="none" stroke-linecap="round">
+<path d="M150 98V36" marker-end="url(#ah)"/><path d="M150 122V184" marker-end="url(#ah)"/>
+<path d="M138 110H76" marker-end="url(#ah)"/><path d="M162 110H224" marker-end="url(#ah)"/></g>
+<rect x="128" y="88" width="44" height="44" rx="8" fill="var(--ink)"/>
+<text x="150" y="116" text-anchor="middle" font-family="Overpass,sans-serif" font-weight="800" font-size="15" fill="var(--land)">KF</text>
+<g font-family="Overpass,sans-serif" font-weight="800" font-size="14" fill="var(--ink)">
+<text x="150" y="22" text-anchor="middle">forward</text><text x="150" y="208" text-anchor="middle">backward</text>
+<text x="40" y="114" text-anchor="middle">left</text><text x="262" y="114" text-anchor="middle">right</text></g>
+</svg>
+<strong>Drop forward KFs or folders here</strong>
+<div class="row">
+<label class="btn" for="pickf">Choose files<input type="file" id="pickf" accept=".kf" multiple></label>
+<label class="btn" for="pickd">Choose folder<input type="file" id="pickd" webkitdirectory multiple></label>
+</div>
+</div>
+</div>
+</section>
+
+<section class="side">
+<h2>What changes</h2>
+<label class="opt"><input type="checkbox" checked disabled><div><b>Root motion</b><span>Bip01 becomes two linear keys: the forward file's own travel, at constant speed, pointed forward, back, left or right. Turning keys are dropped.</span></div></label>
+<label class="opt" for="o_flat"><input type="checkbox" id="o_flat" checked><div><b>Pelvis fix</b><span>Bip01 NonAccum gets vanilla's fixed turn and zero side/forward offset; that motion moves into Pelvis and Spine, so the pose is unchanged. Without it Pivot's turning drifts the body off the feet.</span></div></label>
+<label class="opt" for="o_mk"><input type="checkbox" id="o_mk" checked><div><b>Foot-sync keys</b><span>Adds m:R at Enum: Left and m:L at Enum: Right (reversed on _Hurt files) when the file has none.</span></div></label>
+<ol class="steps">
+<li><i>1</i><div>Only files whose sequence is a forward one (Forward, FastForward, Forward_Hurt...) are converted. Others are listed and skipped.</div></li>
+<li><i>2</i><div>Names keep their folders: <code>mtforward.kf</code> gives <code>mtbackward</code>, <code>mtleft</code>, <code>mtright</code> beside it.</div></li>
+<li><i>3</i><div>Save as a zip, or straight into a folder you pick.</div></li>
+</ol>
+</section>
+</div></main>
+<style>
+#res{background:var(--sea)}
+#res h2{font-size:clamp(26px,3.5vw,36px)}
+#sum{margin:8px 0 18px;font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--land);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{font-weight:800;font-size:14px}
+td.f{font-weight:600;min-width:17ch;overflow-wrap:break-word}
+.ok{color:var(--ink)}.sk{color:var(--soft)}.er{color:var(--mag);font-weight:600}
+.empty{padding:22px;background:var(--land);border-radius:10px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:800}.stack td:empty{display:none}}
+</style>
+<section id="res" class="band"><div class="wrap">
+<h2>Results</h2>
+<p id="sum">Nothing converted yet.</p>
+<div class="bar">
+<button class="go" id="bzip" disabled>Download zip</button>
+<button id="bdir" disabled>Save to folder…</button>
+<button id="bclr" disabled>Clear</button>
+</div>
+<div id="list"><div class="empty">Converted files will be listed here with their travel speed, foot-sync keys and pelvis fix.</div></div>
+</div></section>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+footer{background:var(--ink);color:var(--land)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+footer a{color:var(--land);font-weight:800;text-decoration-color:var(--mag);text-decoration-thickness:3px;text-underline-offset:4px}
+footer a:focus-visible{outline:3px solid var(--mag);outline-offset:3px}
+</style>
+<footer class="band"><div class="wrap">
+<p style="margin:0">Made by <a href="https://www.nexusmods.com/profile/i3ncore/" target="_blank" rel="noopener">i3ncore</a> on Nexus Mods</p>
+<p style="margin:0"><a href="https://www.nexusmods.com/profile/i3ncore/" target="_blank" rel="noopener">nexusmods.com/profile/i3ncore</a></p>
+</div></footer>
+<script>
+(function(G){
+"use strict";
+const R0=[0.7221,0.0078,0.0044,0.6917];(function(){const n=Math.hypot(...R0);for(let i=0;i<4;i++)R0[i]/=n;})();
+class Rd{constructor(b,o=0){this.b=b;this.v=new DataView(b.buffer,b.byteOffset,b.byteLength);this.o=o;}
+u8(){return this.v.getUint8(this.o++);}u16(){const x=this.v.getUint16(this.o,true);this.o+=2;return x;}
+u32(){const x=this.v.getUint32(this.o,true);this.o+=4;return x;}i32(){const x=this.v.getInt32(this.o,true);this.o+=4;return x;}
+i16(){const x=this.v.getInt16(this.o,true);this.o+=2;return x;}f32(){const x=this.v.getFloat32(this.o,true);this.o+=4;return x;}
+bytes(n){const x=this.b.subarray(this.o,this.o+n);this.o+=n;return x;}
+str(n){return new TextDecoder('latin1').decode(this.bytes(n));}}
+class Wr{constructor(){this.a=new Uint8Array(1024);this.n=0;this.v=new DataView(this.a.buffer);}
+need(k){if(this.n+k>this.a.length){let s=this.a.length*2;while(s<this.n+k)s*=2;const b=new Uint8Array(s);b.set(this.a.subarray(0,this.n));this.a=b;this.v=new DataView(b.buffer);}}
+u8(x){this.need(1);this.v.setUint8(this.n++,x);}u16(x){this.need(2);this.v.setUint16(this.n,x,true);this.n+=2;}
+u32(x){this.need(4);this.v.setUint32(this.n,x>>>0,true);this.n+=4;}i32(x){this.need(4);this.v.setInt32(this.n,x,true);this.n+=4;}
+i16(x){this.need(2);this.v.setInt16(this.n,x,true);this.n+=2;}f32(x){this.need(4);this.v.setFloat32(this.n,x,true);this.n+=4;}
+bytes(b){this.need(b.length);this.a.set(b,this.n);this.n+=b.length;}
+str(s){const b=new Uint8Array([...s].map(c=>c.charCodeAt(0)&255));this.bytes(b);}
+out(){return this.a.slice(0,this.n);}}
+
+function parse(buf){
+  const r=new Rd(buf);let i=0;while(buf[i]!==10){i++;if(i>200)throw new Error('Not a NIF/KF file');}
+  const line=r.str(i+1);
+  if(!/^Gamebryo File Format, Version 20\.2\.0\.7/.test(line))throw new Error('Unsupported file version: '+line.trim()+' (needs Fallout 3/New Vegas KF, 20.2.0.7)');
+  const version=r.u32(),endian=r.u8(),uv=r.u32(),nbOff=r.o,nb=r.u32();
+  if(uv<10)throw new Error('Unsupported user version '+uv);
+  const exStart=r.o;const bsv=r.u32();
+  const es=()=>{const n=r.u8();r.bytes(n);};es();if(bsv>130)r.u32();es();es();if(bsv>=103)es();
+  const head=buf.slice(0,r.o);
+  const nt=r.u16();const types=[];for(let k=0;k<nt;k++)types.push(r.str(r.u32()));
+  const tidx=[];for(let k=0;k<nb;k++)tidx.push(r.u16());
+  const sizes=[];for(let k=0;k<nb;k++)sizes.push(r.u32());
+  const ns=r.u32();r.u32();const strings=[];for(let k=0;k<ns;k++)strings.push(r.str(r.u32()));
+  const ng=r.u32();const groups=[];for(let k=0;k<ng;k++)groups.push(r.u32());
+  const blocks=[];for(let k=0;k<nb;k++)blocks.push(r.bytes(sizes[k]).slice());
+  const foot=buf.slice(r.o);
+  return {head,nbOff:nbOff,types,tidx,strings,groups,blocks,foot,bsv,uv};
+}
+function write(n){
+  const w=new Wr();const h=n.head.slice();new DataView(h.buffer).setUint32(n.nbOff,n.blocks.length,true);w.bytes(h);
+  w.u16(n.types.length);for(const t of n.types){w.u32(t.length);w.str(t);}
+  for(const t of n.tidx)w.u16(t);for(const b of n.blocks)w.u32(b.length);
+  w.u32(n.strings.length);w.u32(n.strings.reduce((m,s)=>Math.max(m,s.length),0));for(const s of n.strings){w.u32(s.length);w.str(s);}
+  w.u32(n.groups.length);for(const g of n.groups)w.u32(g);
+  for(const b of n.blocks)w.bytes(b);w.bytes(n.foot);return w.out();
+}
+const typeOf=(n,i)=>n.types[n.tidx[i]&0x7fff];
+function typeIndex(n,t){let k=n.types.indexOf(t);if(k<0){n.types.push(t);k=n.types.length-1;}return k;}
+function strIndex(n,s){let k=n.strings.indexOf(s);if(k<0){n.strings.push(s);k=n.strings.length-1;}return k;}
+const S=(n,i)=>i<0?null:n.strings[i];
+
+function readSeq(n,bi){
+  const r=new Rd(n.blocks[bi]);const name=r.i32(),nc=r.u32();r.u32();const cbs=[];
+  for(let k=0;k<nc;k++){const off=r.o;cbs.push({off,interp:r.i32(),ctrl:r.i32(),prio:r.u8(),node:r.i32(),prop:r.i32(),ctype:r.i32(),cid:r.i32(),iid:r.i32()});}
+  const weight=r.f32(),tk=r.i32(),cycle=r.u32(),freq=r.f32(),start=r.f32(),stop=r.f32();
+  return {name,cbs,tk,start,stop,tkOff:r.o-20};
+}
+function readTK(n,bi){const r=new Rd(n.blocks[bi]);const name=r.i32(),k=r.u32(),keys=[];for(let j=0;j<k;j++)keys.push([r.f32(),r.i32()]);return {name,keys};}
+function writeTK(t){const w=new Wr();w.i32(t.name);w.u32(t.keys.length);for(const [a,b] of t.keys){w.f32(a);w.i32(b);}return w.out();}
+function readTI(b){const r=new Rd(b);return {t:[r.f32(),r.f32(),r.f32()],q:[r.f32(),r.f32(),r.f32(),r.f32()],s:r.f32(),data:r.i32()};}
+function writeTI(o){const w=new Wr();o.t.forEach(x=>w.f32(x));o.q.forEach(x=>w.f32(x));w.f32(o.s);w.i32(o.data);return w.out();}
+function readKG(r,dim){const nk=r.u32();if(!nk)return {it:0,keys:[]};const it=r.u32();const keys=[];
+  for(let j=0;j<nk;j++){const t=r.f32();const v=[];for(let d=0;d<dim;d++)v.push(r.f32());const k={t,v};
+    if(it===2){k.f=[];k.b=[];for(let d=0;d<dim;d++)k.f.push(r.f32());for(let d=0;d<dim;d++)k.b.push(r.f32());}
+    else if(it===3){k.tbc=[r.f32(),r.f32(),r.f32()];}keys.push(k);}return {it,keys};}
+function writeKG(w,g,dim){w.u32(g.keys.length);if(!g.keys.length)return;w.u32(g.it);for(const k of g.keys){w.f32(k.t);for(let d=0;d<dim;d++)w.f32(k.v[d]);
+  if(g.it===2){k.f.forEach(x=>w.f32(x));k.b.forEach(x=>w.f32(x));}else if(g.it===3){k.tbc.forEach(x=>w.f32(x));}}}
+function readTD(b){const r=new Rd(b);const nr=r.u32();let rt=0,q=[],xyz=null;
+  if(nr){rt=r.u32();if(rt!==4){for(let j=0;j<nr;j++){const k={t:r.f32(),v:[r.f32(),r.f32(),r.f32(),r.f32()]};if(rt===3)k.tbc=[r.f32(),r.f32(),r.f32()];q.push(k);}}
+    else{xyz=[readKG(r,1),readKG(r,1),readKG(r,1)];}}
+  const tr=readKG(r,3),sc=readKG(r,1);return {rt,q,xyz,tr,sc};}
+function writeTD(d){const w=new Wr();w.u32(d.q.length);if(d.q.length){w.u32(d.rt);for(const k of d.q){w.f32(k.t);k.v.forEach(x=>w.f32(x));if(d.rt===3)k.tbc.forEach(x=>w.f32(x));}}
+  writeKG(w,d.tr,3);writeKG(w,d.sc,1);return w.out();}
+function readBS(b){const r=new Rd(b);return {start:r.f32(),stop:r.f32(),spline:r.i32(),basis:r.i32(),t:[r.f32(),r.f32(),r.f32()],q:[r.f32(),r.f32(),r.f32(),r.f32()],s:r.f32(),
+  th:r.u32(),rh:r.u32(),sh:r.u32(),to:r.f32(),tm:r.f32(),ro:r.f32(),rm:r.f32(),so:r.f32(),sm:r.f32()};}
+function readBSData(b){const r=new Rd(b);const nf=r.u32();const f=[];for(let j=0;j<nf;j++)f.push(r.f32());const ns=r.u32();const s=new Int16Array(ns);for(let j=0;j<ns;j++)s[j]=r.i16();return {f,s};}
+
+const qmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+const qinv=q=>[q[0],-q[1],-q[2],-q[3]];
+const qn=q=>{const n=Math.hypot(...q)||1;return q.map(x=>x/n);};
+const qrot=(q,v)=>qmul(qmul(q,[0,...v]),qinv(q)).slice(1);
+function slerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(x=>-x);d=-d;}
+  if(d>0.9995)return qn(a.map((x,i)=>x+(b[i]-x)*t));const th=Math.acos(d),s=Math.sin(th);const ka=Math.sin((1-t)*th)/s,kb=Math.sin(t*th)/s;return a.map((x,i)=>ka*x+kb*b[i]);}
+function seg(keys,t){if(t<=keys[0].t)return [0,0,0];const L=keys.length-1;if(t>=keys[L].t)return [L,L,0];
+  let lo=0,hi=L;while(hi-lo>1){const m=(lo+hi)>>1;if(keys[m].t<=t)lo=m;else hi=m;}const dt=keys[hi].t-keys[lo].t;return [lo,hi,dt>0?(t-keys[lo].t)/dt:0];}
+function evalVec(g,t,def){if(!g||!g.keys.length)return def;const [i,j,u]=seg(g.keys,t);const a=g.keys[i],b=g.keys[j];if(i===j)return a.v.slice();
+  if(g.it===2){const dt=b.t-a.t;const h1=2*u*u*u-3*u*u+1,h2=-2*u*u*u+3*u*u,h3=u*u*u-2*u*u+u,h4=u*u*u-u*u;return a.v.map((x,d)=>h1*x+h2*b.v[d]+h3*a.f[d]+h4*b.b[d]);}
+  return a.v.map((x,d)=>x+(b.v[d]-x)*u);}
+function evalQ(keys,t,def){if(!keys.length)return def;const [i,j,u]=seg(keys,t);return i===j?keys[i].v.slice():slerp(keys[i].v,keys[j].v,u);}
+function bspline(cp,dim,ncp,x){ // clamped uniform cubic, x in [0,1]
+  const p=3,n=ncp-1,m=n+p+1;const K=[];for(let j=0;j<=m;j++)K.push(j<=p?0:(j>=m-p?n-p+1:j-p));
+  let u=Math.min(Math.max(x,0),1)*(n-p+1);let k=Math.min(Math.floor(u)+p,n);if(k<p)k=p;
+  const d=[];for(let j=0;j<=p;j++)d.push(cp(k-p+j));
+  for(let r=1;r<=p;r++)for(let j=p;j>=r;j--){const i=j+k-p;const den=K[i+p-r+1]-K[i];const a=den>0?(u-K[i])/den:0;d[j]=d[j].map((v,q)=>(1-a)*d[j-1][q]+a*v);}
+  return d[p];}
+
+// channel accessor for a controlled block's interpolator
+function channel(n,ii){
+  if(ii<0)return null;const ty=typeOf(n,ii);
+  if(ty==='NiTransformInterpolator'){const ti=readTI(n.blocks[ii]);let td=null;
+    if(ti.data>=0){td=readTD(n.blocks[ti.data]);if(td.rt===4&&td.xyz.some(g=>g.keys.length))throw new Error('XYZ (Euler) rotation keys are not supported');}
+    const times=td?[...td.tr.keys.map(k=>k.t),...td.q.map(k=>k.t)]:[];
+    return {kind:'key',ti,td,times,
+      T:t=>td&&td.tr.keys.length?evalVec(td.tr,t):ti.t.slice(),
+      Q:t=>td&&td.q.length?evalQ(td.q,t):ti.q.slice()};}
+  if(ty==='NiBSplineCompTransformInterpolator'){const bs=readBS(n.blocks[ii]);
+    if(bs.spline<0||bs.basis<0)return {kind:'bs',bs,times:[],T:()=>bs.t.slice(),Q:()=>bs.q.slice()};
+    const sd=readBSData(n.blocks[bs.spline]);const ncp=new Rd(n.blocks[bs.basis]).u32();
+    const x=t=>(t-bs.start)/((bs.stop-bs.start)||1);
+    const mk=(h,dim,o,mu)=>j=>{const a=[];for(let q=0;q<dim;q++)a.push(o+sd.s[h+j*dim+q]*mu/32767);return a;};
+    return {kind:'bs',bs,times:[],
+      T:t=>bs.th===0xFFFF?bs.t.slice():bspline(mk(bs.th,3,bs.to,bs.tm),3,ncp,x(t)),
+      Q:t=>bs.rh===0xFFFF?bs.q.slice():qn(bspline(mk(bs.rh,4,bs.ro,bs.rm),4,ncp,x(t)))};}
+  if(ty==='NiBSplineTransformInterpolator')throw new Error('Uncompressed B-spline interpolators are not supported');
+  return null;
+}
+// replace/set channel ii with keyed data (times,T,Q)
+function setKeyed(n,ii,times,T,Q,scaleFrom){
+  const ty=typeOf(n,ii);let s=1;
+  if(ty==='NiTransformInterpolator'){s=readTI(n.blocks[ii]).s;}else if(ty==='NiBSplineCompTransformInterpolator'){s=readBS(n.blocks[ii]).s;}
+  const td={rt:1,q:Q?times.map((t,j)=>({t,v:Q[j]})):[],xyz:null,tr:{it:1,keys:times.map((t,j)=>({t,v:T[j]}))},sc:{it:0,keys:[]}};
+  let di=-1;if(ty==='NiTransformInterpolator')di=readTI(n.blocks[ii]).data;
+  if(di<0){n.blocks.push(null);n.tidx.push(typeIndex(n,'NiTransformData'));di=n.blocks.length-1;}
+  n.blocks[di]=writeTD(td);
+  n.tidx[ii]=typeIndex(n,'NiTransformInterpolator');
+  n.blocks[ii]=writeTI({t:T[0].slice(),q:Q?Q[0].slice():[1,0,0,0],s,data:di});
+}
+const DIRS={Forward:[0,1],Backward:[0,-1],Left:[-1,0],Right:[1,0]};
+function sampleTimes(chs,start,stop){
+  let ts=[];let bs=false;for(const c of chs){if(c.kind==='bs')bs=true;else ts.push(...c.times);}
+  if(bs||ts.length<2){const N=Math.max(2,Math.round((stop-start)*60));for(let j=0;j<=N;j++)ts.push(start+(stop-start)*j/N);}
+  ts.push(start,stop);ts=ts.filter(t=>t>=start-1e-6&&t<=stop+1e-6).sort((a,b)=>a-b);
+  const out=[];for(const t of ts)if(!out.length||t-out[out.length-1]>1e-5)out.push(t);return out;}
+
+// convert one forward file -> {Forward,Backward,Left,Right} byte arrays + report
+function convert(buf,opt){
+  opt=Object.assign({flatten:true,mkeys:true},opt||{});
+  const rep={notes:[]};
+  const base=parse(buf);
+  const si=base.blocks.findIndex((b,i)=>typeOf(base,i)==='NiControllerSequence');
+  if(si<0)throw new Error('No NiControllerSequence in file');
+  const seq=readSeq(base,si);const sname=S(base,seq.name)||'';
+  if(!/forward/i.test(sname))throw new Error('Sequence "'+sname+'" is not a forward animation');
+  rep.sequence=sname;rep.length=seq.stop-seq.start;
+  const find=nm=>seq.cbs.find(c=>S(base,c.node)===nm&&S(base,c.ctype)==='NiTransformController');
+  const cbB=find('Bip01');if(!cbB)throw new Error('No Bip01 track');
+  const chB=channel(base,cbB.interp);if(!chB)throw new Error('Bip01 track has no supported interpolator');
+  const e=chB.T(seq.stop),s0=chB.T(seq.start);const dx=e[0]-s0[0],dy=e[1]-s0[1];const D=Math.hypot(dx,dy);
+  if(D<1)throw new Error('Bip01 has no forward travel (D='+D.toFixed(2)+'); nothing to point in a direction');
+  if(dy<=0||Math.abs(dx)>0.05*D)rep.notes.push('Forward travel is not along +Y (dx '+dx.toFixed(2)+', dy '+dy.toFixed(2)+'); total distance used');
+  rep.distance=D;rep.speed=D/(seq.stop-seq.start);
+  // text keys
+  const hurt=/_hurt$/i.test(sname);
+  if(opt.mkeys&&seq.tk>=0){const tk=readTK(base,seq.tk);const vals=tk.keys.map(k=>(S(base,k[1])||'').trim());
+    if(vals.some(v=>v==='m:R'||v==='m:L'))rep.mkeys='kept (file already has them)';
+    else{const add=[];tk.keys.forEach(([t,si2],j)=>{if(vals[j]==='Enum: Left')add.push([t,strIndex(base,hurt?'m:L':'m:R')]);else if(vals[j]==='Enum: Right')add.push([t,strIndex(base,hurt?'m:R':'m:L')]);});
+      if(!add.length)rep.notes.push('No "Enum: Left/Right" keys, so no m:R/m:L were added');
+      const all=tk.keys.map((k,j)=>[k,j]).concat(add.map((k,j)=>[k,1000+j]));
+      const isEnd=k=>(S(base,k[1])||'').trim()==='end';
+      all.sort((a,b)=>a[0][0]-b[0][0]||(isEnd(a[0])-isEnd(b[0]))||a[1]-b[1]);tk.keys=all.map(x=>x[0]);
+      base.blocks[seq.tk]=writeTK(tk);rep.mkeys=add.length?('added '+add.length+' ('+(hurt?'hurt order':'m:R at Enum: Left, m:L at Enum: Right')+')'):'none added';}}
+  // flatten pelvis
+  rep.flatten='off';
+  if(opt.flatten){const cbN=find('Bip01 NonAccum'),cbP=find('Bip01 Pelvis'),cbS=find('Bip01 Spine');
+    if(!cbN)rep.flatten='skipped: no Bip01 NonAccum track';
+    else if(!cbP||!cbS)throw new Error('Bip01 NonAccum is animated but '+(!cbP?'Bip01 Pelvis':'Bip01 Spine')+' has no track to carry its motion');
+    else{const cN=channel(base,cbN.interp),cP=channel(base,cbP.interp),cS=channel(base,cbS.interp);
+      if(!cN||!cP||!cS)throw new Error('Unsupported interpolator on NonAccum/Pelvis/Spine');
+      const ts=sampleTimes([cN,cP,cS],seq.start,seq.stop);
+      const NT=[],NQ=[],PT=[],PQ=[],ST=[],SQ=[];let err=0,offMax=0,yawMin=1e9,yawMax=-1e9;const R0i=qinv(R0);
+      for(const t of ts){const Tn=cN.T(t),Qn=cN.Q(t);offMax=Math.max(offMax,Math.hypot(Tn[0],Tn[1]));
+        const yaw=Math.atan2(2*(Qn[0]*Qn[3]+Qn[1]*Qn[2]),1-2*(Qn[2]*Qn[2]+Qn[3]*Qn[3]))*180/Math.PI;yawMin=Math.min(yawMin,yaw);yawMax=Math.max(yawMax,yaw);
+        const T2=[0,0,Tn[2]];NT.push(T2);NQ.push(R0.slice());
+        for(const [c,OT,OQ] of [[cP,PT,PQ],[cS,ST,SQ]]){const tc=c.T(t),q=c.Q(t);const wp=Tn.map((x,d)=>x+qrot(Qn,tc)[d]);const wq=qmul(Qn,q);
+          const nt=qrot(R0i,wp.map((x,d)=>x-T2[d]));const nq=qn(qmul(R0i,wq));OT.push(nt);OQ.push(nq);
+          const chk=T2.map((x,d)=>x+qrot(R0,nt)[d]);err=Math.max(err,...chk.map((x,d)=>Math.abs(x-wp[d])));}}
+      setKeyed(base,cbN.interp,ts,NT,NQ);setKeyed(base,cbP.interp,ts,PT,PQ);setKeyed(base,cbS.interp,ts,ST,SQ);
+      rep.flatten='done: pelvis offset was up to '+offMax.toFixed(2)+' u, yaw '+yawMin.toFixed(1)+'..'+yawMax.toFixed(1)+' deg; '+ts.length+' keys; pose error '+err.toExponential(1);}}
+  // per direction
+  const outs={};
+  for(const [dir,[ux,uy]] of Object.entries(DIRS)){
+    const n={...base,types:base.types.slice(),tidx:base.tidx.slice(),strings:base.strings.slice(),blocks:base.blocks.slice()};
+    const nm=sname.replace(/forward/i,m=>m[0]===m[0].toUpperCase()?dir:dir.toLowerCase());
+    const sb=n.blocks[si].slice();new DataView(sb.buffer).setInt32(0,strIndex(n,nm),true);n.blocks[si]=sb;
+    setKeyed(n,cbB.interp,[seq.start,seq.stop],[[0,0,0],[ux*D,uy*D,0]],null);
+    const ti=readTI(n.blocks[cbB.interp]);ti.t=[0,0,0];ti.q=[1,0,0,0];n.blocks[cbB.interp]=writeTI(ti);
+    outs[dir]=write(n);}
+  rep.bip01=(chB.kind==='bs'?'B-spline':'keyed')+' -> 2 linear keys, '+D.toFixed(2)+' u in '+rep.length.toFixed(3)+' s ('+rep.speed.toFixed(1)+' u/s)';
+  return {outs,rep};
+}
+function outName(fname,dir){const i=fname.toLowerCase().lastIndexOf('forward');if(i<0)return null;
+  const seg=fname.substr(i,7);const d=seg[0]===seg[0].toUpperCase()?dir:dir.toLowerCase();return fname.slice(0,i)+d+fname.slice(i+7);}
+const API={parse,write,convert,outName,readSeq,channel,typeOf};
+if(typeof module!=='undefined')module.exports=API;else G.KF=API;
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const pth=s=>esc(s).replace(/\//g,'/<wbr>');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let items=[],outFiles=[];
+try{const o=JSON.parse(localStorage.getItem('pivotconv')||'{}');if('flat' in o)$('o_flat').checked=o.flat;if('mk' in o)$('o_mk').checked=o.mk;}catch(e){}
+const saveOpt=()=>{try{localStorage.setItem('pivotconv',JSON.stringify({flat:$('o_flat').checked,mk:$('o_mk').checked}));}catch(e){}};
+$('o_flat').addEventListener('change',()=>{saveOpt();rerun();});$('o_mk').addEventListener('change',()=>{saveOpt();rerun();});
+async function walk(entry,out){
+  if(entry.isFile){await new Promise(r=>entry.file(f=>{out.push({file:f,rel:entry.fullPath.replace(/^\//,'')});r();},r));}
+  else if(entry.isDirectory){const rd=entry.createReader();let batch;do{batch=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const e of batch)await walk(e,out);}while(batch.length);}
+}
+async function add(list){
+  for(const it of list){if(!/\.kf$/i.test(it.file.name))continue;
+    if(items.some(x=>x.rel===it.rel))items=items.filter(x=>x.rel!==it.rel);
+    items.push({rel:it.rel,name:it.file.name,buf:new Uint8Array(await it.file.arrayBuffer())});}
+  rerun();
+}
+function rerun(){
+  const opt={flatten:$('o_flat').checked,mkeys:$('o_mk').checked};outFiles=[];
+  for(const it of items){it.res=null;it.err=null;it.skip=null;
+    try{const r=KF.convert(it.buf,opt);const dir=it.rel.slice(0,it.rel.length-it.name.length);
+      it.res=r.rep;it.outs=[];for(const d of ['Forward','Backward','Left','Right']){const nm=KF.outName(it.name,d)||it.name.replace(/\.kf$/i,'_'+d.toLowerCase()+'.kf');it.outs.push(nm);outFiles.push({path:dir+nm,data:r.outs[d]});}}
+    catch(e){if(/not a forward animation/.test(e.message))it.skip=e.message;else it.err=e.message;}}
+  render();
+}
+function render(){
+  const ok=items.filter(i=>i.res).length,sk=items.filter(i=>i.skip).length,er=items.filter(i=>i.err).length;
+  $('sum').textContent=items.length?`${ok} converted into ${outFiles.length} files`+(sk?`, ${sk} skipped`:'')+(er?`, ${er} failed`:'')+'.':'Nothing converted yet.';
+  $('bzip').disabled=$('bdir').disabled=!outFiles.length;$('bclr').disabled=!items.length;
+  if(!('showDirectoryPicker' in window))$('bdir').hidden=true;
+  if(!items.length){$('list').innerHTML='<div class="empty">Converted files will be listed here with their travel speed, foot-sync keys and pelvis fix.</div>';return;}
+  const rows=items.slice().sort((a,b)=>a.rel.localeCompare(b.rel)).map(i=>{
+    if(i.res)return `<tr class="ok"><td class="f">${pth(i.rel)}</td><td>${esc(i.res.sequence)}<br>${esc(i.outs.join(', '))}</td><td>${esc(i.res.distance.toFixed(1))} u in ${esc(i.res.length.toFixed(3))} s<br>${esc(i.res.speed.toFixed(1))} u/s</td><td>${esc(i.res.mkeys||'off')}</td><td>${esc(i.res.flatten)}${i.res.notes.length?'<br><span class="er">'+esc(i.res.notes.join('; '))+'</span>':''}</td></tr>`;
+    if(i.skip)return `<tr class="sk"><td class="f">${pth(i.rel)}</td><td colspan="4">Skipped: ${esc(i.skip)}</td></tr>`;
+    return `<tr><td class="f">${pth(i.rel)}</td><td colspan="4" class="er">Failed: ${esc(i.err)}</td></tr>`;}).join('');
+  $('list').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>File</th><th>Sequence and outputs</th><th>Travel</th><th>Foot-sync keys</th><th>Pelvis</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};})();
+function zip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date();
+  const dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  for(const f of files){const nm=enc.encode(f.path),crc=CRC(f.data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);
+    h.setUint32(14,crc,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,f.data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+    c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,crc,true);c.setUint32(20,f.data.length,true);c.setUint32(24,f.data.length,true);c.setUint16(28,nm.length,true);
+    c.setUint32(42,off,true);cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+f.data.length;}
+  const csz=cen.reduce((s,p)=>s+p.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,csz,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'});
+}
+$('bzip').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(zip(outFiles));a.download='Pivot converted.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);});
+$('bdir').addEventListener('click',async()=>{let root;try{root=await window.showDirectoryPicker({mode:'readwrite'});}catch(e){return;}
+  let n=0;try{for(const f of outFiles){const segs=f.path.split('/');let dir=root;for(const s of segs.slice(0,-1))dir=await dir.getDirectoryHandle(s,{create:true});
+    const fh=await dir.getFileHandle(segs[segs.length-1],{create:true});const w=await fh.createWritable();await w.write(f.data);await w.close();n++;}
+    $('sum').textContent=`Saved ${n} files into "${root.name}".`;}catch(e){$('sum').textContent=`Saving stopped after ${n} files: ${e.message}`;}});
+$('bclr').addEventListener('click',()=>{items=[];outFiles=[];render();});
+const drop=$('drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',async e=>{const list=[];const ents=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  if(ents.length){for(const en of ents)await walk(en,list);}else{for(const f of e.dataTransfer.files)list.push({file:f,rel:f.name});}add(list);});
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>e.preventDefault());
+$('pickf').addEventListener('change',e=>{add([...e.target.files].map(f=>({file:f,rel:f.name})));e.target.value='';});
+$('pickd').addEventListener('change',e=>{add([...e.target.files].map(f=>({file:f,rel:f.webkitRelativePath||f.name})));e.target.value='';});
+render();
+}
+</script>
+</body></html>
